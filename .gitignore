@@ -1,0 +1,35 @@
+node_modules
+.DS_Store
+dist
+dist-ssr
+*.local
+count.txt
+.env
+.env.*
+!.env.example
+.nitro
+.tanstack
+.wrangler
+.output
+.vinxi
+todos.json
+mcp-todos.json
+tmp/
+
+# Keys directory (keep structure, ignore contents)
+_keys/*
+!_keys/.gitkeep
+
+# Generated secrets
+.github/.secrets.*
+
+# Generated GraphQL hooks
+src/generated/graphql/graphql.ts
+
+# Scripts build artifacts
+scripts/dist/
+scripts/node_modules/
+.claude/settings.local.json
+
+# Vercel project/org ids — never commit
+.vercel
