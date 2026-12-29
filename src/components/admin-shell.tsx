@@ -58,7 +58,7 @@ export function AdminShell({
 					</div>
 					<nav className="flex-1 overflow-y-auto p-2">
 						{sections.map((section, i) => (
-							<div key={section.label}>
+							<div key={section.label} className="[&:not(:has(a))]:hidden">
 								<div
 									className={cn(
 										"px-2 pb-1 text-[12px] font-semibold text-foreground/70",
@@ -68,20 +68,24 @@ export function AdminShell({
 									{section.label}
 								</div>
 								<div className="space-y-px">
-									{section.items.map((n) => (
-										<Link
-											key={n.to}
-											to={n.to}
-											className={NAV_LINK_CLASS}
-											activeProps={{ className: NAV_LINK_ACTIVE }}
-											activeOptions={{ exact: n.exact ?? false }}
-										>
-											{n.icon ? (
-												<n.icon className="size-[16px] shrink-0" />
-											) : null}
-											{n.label}
-										</Link>
-									))}
+									{section.items.map((n) => {
+										const Gate = n.gate ?? Fragment
+										return (
+											<Gate key={n.to}>
+												<Link
+													to={n.to}
+													className={NAV_LINK_CLASS}
+													activeProps={{ className: NAV_LINK_ACTIVE }}
+													activeOptions={{ exact: n.exact ?? false }}
+												>
+													{n.icon ? (
+														<n.icon className="size-[16px] shrink-0" />
+													) : null}
+													{n.label}
+												</Link>
+											</Gate>
+										)
+									})}
 								</div>
 							</div>
 						))}
@@ -95,17 +99,21 @@ export function AdminShell({
 					<div className="md:hidden flex items-center gap-4 overflow-x-auto border-b bg-background px-4 h-12">
 						{sections
 							.flatMap((s) => s.items)
-							.map((n) => (
-								<Link
-									key={n.to}
-									to={n.to}
-									className="text-sm whitespace-nowrap text-muted-foreground"
-									activeProps={{ className: "text-foreground font-medium" }}
-									activeOptions={{ exact: n.exact ?? false }}
-								>
-									{n.label}
-								</Link>
-							))}
+							.map((n) => {
+								const Gate = n.gate ?? Fragment
+								return (
+									<Gate key={n.to}>
+										<Link
+											to={n.to}
+											className="text-sm whitespace-nowrap text-muted-foreground"
+											activeProps={{ className: "text-foreground font-medium" }}
+											activeOptions={{ exact: n.exact ?? false }}
+										>
+											{n.label}
+										</Link>
+									</Gate>
+								)
+							})}
 					</div>
 					{children}
 				</main>

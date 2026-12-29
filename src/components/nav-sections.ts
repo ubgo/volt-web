@@ -19,6 +19,7 @@ import {
 	UserCircle,
 	Zap,
 } from "lucide-react"
+import type { ComponentType, ReactNode } from "react"
 
 /** One sidebar link. `to` is a route path; the shell highlights the active one. */
 export type NavItem = {
@@ -27,6 +28,8 @@ export type NavItem = {
 	icon?: LucideIcon
 	/** Match only the exact path, for a root like "/demo" that is a prefix of every other link. */
 	exact?: boolean
+	/** Decides whether the link is there for this person: it renders its children, or nothing. A section left without a link goes too. */
+	gate?: ComponentType<{ children: ReactNode }>
 }
 
 /** A labeled group of links in the sidebar. */
