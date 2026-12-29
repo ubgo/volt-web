@@ -24,10 +24,10 @@ import {
 	needsApplyButton,
 } from "./ControlSwitch"
 import {
+	defaultOperatorForField,
 	operatorArity,
 	operatorLabel,
 	operatorsForField,
-	smartDefaultOperator,
 } from "./operators"
 
 type Props<TWhere> = {
@@ -50,6 +50,17 @@ type View<TWhere> =
 			operator: FilterOperator
 			value: unknown
 	  }
+
+/** The value editor as it opens for a newly picked field, on an operator the field allows. */
+function valueView<TWhere>(field: FilterFieldDef<TWhere>): View<TWhere> {
+	const operator = defaultOperatorForField(field.type, field.operators)
+	return {
+		mode: "value",
+		field,
+		operator,
+		value: defaultValueForType(field.type, operator),
+	}
+}
 
 /**
  * Single popover with two stages:
@@ -97,22 +108,12 @@ export function FilterPicker<TWhere>({
 		if (!open || !initialField) return
 		const field = fieldsRef.current.find((f) => f.id === initialField)
 		if (!field) return
-		setView({
-			mode: "value",
-			field,
-			operator: smartDefaultOperator[field.type],
-			value: defaultValueForType(field.type, smartDefaultOperator[field.type]),
-		})
+		setView(valueView(field))
 		onInitialFieldConsumedRef.current?.()
 	}, [open, initialField])
 
 	const handlePickField = (field: FilterFieldDef<TWhere>) => {
-		setView({
-			mode: "value",
-			field,
-			operator: smartDefaultOperator[field.type],
-			value: defaultValueForType(field.type, smartDefaultOperator[field.type]),
-		})
+		setView(valueView(field))
 	}
 
 	const handleApply = (
