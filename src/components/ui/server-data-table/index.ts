@@ -11,6 +11,7 @@ export { useShortcuts } from "./keyboard/useShortcuts"
 export { cardsLayout } from "./layouts/cardsLayout"
 export { LayoutSelector } from "./layouts/LayoutSelector"
 export { ServerDataTable } from "./ServerDataTable"
+export { encodeUrlState } from "./state/urlCodec"
 export type { CsvField } from "./toolbar/csv"
 export {
 	csvEscape,
