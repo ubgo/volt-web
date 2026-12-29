@@ -22,8 +22,8 @@ There's a live version of this page in the app at `/demo/branding` — it render
    ```
 
 3. **Replace the favicon and logos** (see below — `task branding:gen` does not write these).
-4. **Update the names** in `public/manifest.json` and `src/lib/seo.ts`.
-5. **Swap the sidebar logo** in `src/components/admin-shell.tsx`.
+4. **Update the names** in `public/manifest.json` and `src/components/app-identity.ts`.
+5. **Swap the sidebar logo**, `APP.logo` in `src/components/app-identity.ts`.
 6. **Hard-refresh** — favicons cache aggressively (Cmd-Shift-R / Ctrl-F5).
 
 ## What ships, and what to replace
@@ -37,7 +37,7 @@ All runtime assets live in `public/` and are served from the site root as-is.
 | `public/images/icon-512.png` | 512×512 PNG | PWA install / splash | Yes |
 | `public/images/icon-180x180.png` | 180×180 PNG | Apple touch icon | Yes |
 | `public/favicon.ico` / `public/images/favicon.ico` | multi-size `.ico` | Browser tab icon + manifest | No — use a dedicated tool |
-| `public/icon.svg` | vector mark | Sidebar logo (`admin-shell.tsx`) | No — replace by hand |
+| `public/icon.svg` | vector mark | Sidebar logo (`APP.logo` in `app-identity.ts`) | No — replace by hand |
 | `public/logo.svg` | vector wordmark | Full lockup on light backgrounds | No — replace by hand |
 | `public/logo-white.svg` | vector wordmark | Same lockup on dark backgrounds | No — replace by hand |
 
@@ -50,8 +50,7 @@ All runtime assets live in `public/` and are served from the site root as-is.
 | `public/` | Raw assets — served from the site root. |
 | `public/manifest.json` | PWA metadata: `short_name`, `name`, `theme_color`, `background_color`, and the icon set. |
 | `src/routes/__root.tsx` | The `<link>` tags: `rel=icon`, `apple-touch-icon` (180×180), and the manifest link. |
-| `src/components/admin-shell.tsx` | The sidebar `<img>` (`/icon.svg`) — point it at your mark. |
-| `src/lib/seo.ts` | `SITE_NAME` — the title suffix on every page (`Page title · SITE_NAME`). Rename it here. |
+| `src/components/app-identity.ts` | `APP` — the sidebar's logo (`/icon.svg`), the name beside it, which is also the title suffix on every page (`Page title · name`), and the line under it. |
 
 ### Update the app name
 
@@ -68,10 +67,14 @@ Two edits change the name everywhere it shows:
   }
   ```
 
-- `src/lib/seo.ts` — rename the `SITE_NAME` constant:
+- `src/components/app-identity.ts` — change `APP`:
 
   ```ts
-  const SITE_NAME = "Volt"
+  export const APP = {
+    name: "Acme",
+    tagline: "Back office",
+    logo: "/icon.svg",
+  }
   ```
 
 ## Regenerating from the brand kit

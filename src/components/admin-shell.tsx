@@ -1,14 +1,7 @@
 import { Link } from "@tanstack/react-router"
-import {
-	BadgeCheck,
-	BookOpen,
-	ChevronsUpDown,
-	ImageOff,
-	KeyRound,
-	LogOut,
-	Settings,
-} from "lucide-react"
-import type { ReactNode } from "react"
+import { ChevronsUpDown, ImageOff } from "lucide-react"
+import { Fragment, type ReactNode } from "react"
+import { APP, useAppUser } from "@/components/app-identity"
 import { NAV_SECTIONS, type NavSection } from "@/components/nav-sections"
 import { ThemeToggle } from "@/components/theme-toggle"
 import {
@@ -28,7 +21,8 @@ const NAV_LINK_ACTIVE = "bg-muted text-foreground font-semibold"
 /**
  * The dashboard frame: sidebar (a scrollable top bar on mobile) around the
  * page. `sections` are the links it shows; left out, they are the app's own
- * from `nav-sections.ts`, so a page does not have to know the menu.
+ * from `nav-sections.ts`, so a page does not have to know the menu. The app's
+ * name and the signed-in user come from `app-identity.ts`.
  */
 export function AdminShell({
 	children,
@@ -44,15 +38,19 @@ export function AdminShell({
 				<aside className="hidden md:flex w-[248px] shrink-0 flex-col border-r border-border bg-background h-screen sticky top-0 self-start">
 					<div className="h-[60px] flex items-center gap-2.5 px-4 border-b border-border shrink-0">
 						<img
-							src="/icon.svg"
-							alt="Volt"
+							src={APP.logo}
+							alt={APP.name}
 							className="size-8 rounded-lg shadow-sm"
 						/>
 						<div className="leading-tight">
-							<div className="text-sm font-semibold tracking-tight">Volt</div>
-							<div className="text-[11px] text-muted-foreground">
-								React starter
+							<div className="text-sm font-semibold tracking-tight">
+								{APP.name}
 							</div>
+							{APP.tagline ? (
+								<div className="text-[11px] text-muted-foreground">
+									{APP.tagline}
+								</div>
+							) : null}
 						</div>
 						<div className="ml-auto">
 							<ThemeToggle />
@@ -186,59 +184,69 @@ export function Surface({
 // StatusBadge lives in `@/components/form/form-kit` (the single, tone-based
 // status pill used across every table/list). Import it from there.
 
-// UserMenu — bottom-of-sidebar dropdown. Static demo identity in the
-// boilerplate (no auth wired); swap the values + handlers for a real session.
+// UserMenu — the signed-in user at the bottom of the sidebar, from
+// `app-identity.ts`: a dropdown when they have actions there, else a plain row.
 function UserMenu() {
-	const display = "Demo User"
-	const email = "demo@example.com"
-	const initials = "DU"
-
+	const user = useAppUser()
+	if (!user) return null
+	const who = (
+		<>
+			<div className="size-8 rounded-full bg-muted grid place-items-center text-xs font-semibold shrink-0">
+				{initials(user.name)}
+			</div>
+			<div className="min-w-0 flex-1">
+				<div className="text-sm font-medium truncate">{user.name}</div>
+				{user.detail ? (
+					<div className="text-[11px] text-muted-foreground truncate">
+						{user.detail}
+					</div>
+				) : null}
+			</div>
+		</>
+	)
+	if (!user.actions?.length)
+		return (
+			<div className="mt-auto border-t border-border p-2">
+				<div className="flex items-center gap-3 px-2 py-2">{who}</div>
+			</div>
+		)
 	return (
 		<div className="mt-auto border-t border-border p-2">
 			<DropdownMenu>
 				<DropdownMenuTrigger className="w-full flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-muted/70 transition-colors text-left">
-					<div className="size-8 rounded-full bg-muted grid place-items-center text-xs font-semibold shrink-0">
-						{initials}
-					</div>
-					<div className="min-w-0 flex-1">
-						<div className="text-sm font-medium truncate">{display}</div>
-						<div className="text-[11px] text-muted-foreground truncate">
-							{email}
-						</div>
-					</div>
+					{who}
 					<ChevronsUpDown className="size-3.5 text-muted-foreground shrink-0" />
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="start" side="top" className="min-w-[14rem]">
 					<DropdownMenuLabel className="font-normal">
-						<div className="text-sm font-medium">{display}</div>
-						<div className="text-xs text-muted-foreground">{email}</div>
+						<div className="text-sm font-medium">{user.name}</div>
+						{user.detail ? (
+							<div className="text-xs text-muted-foreground">{user.detail}</div>
+						) : null}
 					</DropdownMenuLabel>
 					<DropdownMenuSeparator />
-					<DropdownMenuItem>
-						<BadgeCheck className="size-4 mr-2" />
-						Account
-					</DropdownMenuItem>
-					<DropdownMenuItem>
-						<Settings className="size-4 mr-2" />
-						Settings
-					</DropdownMenuItem>
-					<DropdownMenuItem>
-						<KeyRound className="size-4 mr-2" />
-						API keys
-					</DropdownMenuItem>
-					<DropdownMenuItem>
-						<BookOpen className="size-4 mr-2" />
-						Documentation
-					</DropdownMenuItem>
-					<DropdownMenuSeparator />
-					<DropdownMenuItem>
-						<LogOut className="size-4 mr-2" />
-						Sign out
-					</DropdownMenuItem>
+					{user.actions.map((a) => (
+						<Fragment key={a.label}>
+							{a.apart ? <DropdownMenuSeparator /> : null}
+							<DropdownMenuItem onClick={a.onSelect}>
+								{a.icon ? <a.icon className="size-4 mr-2" /> : null}
+								{a.label}
+							</DropdownMenuItem>
+						</Fragment>
+					))}
 				</DropdownMenuContent>
 			</DropdownMenu>
 		</div>
 	)
+}
+
+/** The first letters of a name's first two words. */
+function initials(name: string): string {
+	return name
+		.split(/\s+/)
+		.slice(0, 2)
+		.map((w) => w.charAt(0).toUpperCase())
+		.join("")
 }
 
 // Thumb — square thumbnail with referrerPolicy (CDN hotlink) + fallback.

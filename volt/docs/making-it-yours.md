@@ -38,7 +38,7 @@ Swap Volt's identity for yours:
 
 1. Drop your square logo (≥512×512) at `public/logo-source.png`.
 2. Run `task branding:gen` to regenerate the PWA/favicon icon set.
-3. Update `public/manifest.json` and `SITE_NAME` in `src/lib/seo.ts`.
+3. Update `public/manifest.json` and `src/components/app-identity.ts`: `APP` is the name, the line under it and the mark in the sidebar, and the name in every page title; `useAppUser()` is who the bottom of the sidebar shows.
 
 The full rebrand walkthrough — every icon, where it's wired, colors, and OG image — is in [branding.md](branding.md).
 

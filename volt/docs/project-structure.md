@@ -19,6 +19,7 @@ src/
 │   │   └── server-data-table/  # ServerDataTable: server-paginated/sorted/filtered table
 │   ├── form/                   # form-kit: Field, FormSection, StatusBadge, … shared by every form and list
 │   ├── admin-shell.tsx         # Dashboard layout: sidebar, PageHeader, Surface
+│   ├── app-identity.ts         # APP (name, tagline, logo) and useAppUser(), for the sidebar and page titles
 │   ├── nav-sections.ts         # NAV_SECTIONS: the app's sidebar links
 │   └── theme-toggle.tsx        # Light/dark switch
 ├── demo/                       # Demo-only helpers (form hook, mock data) — deletable
@@ -35,7 +36,7 @@ src/
 ├── lib/                        # Cross-cutting helpers
 │   ├── utils.ts                # cn() and friends
 │   ├── theme.ts                # Theme init / persistence
-│   ├── seo.ts                  # seo() helper + SITE_NAME for per-route <head>
+│   ├── seo.ts                  # seo() helper for per-route <head>
 │   ├── gql-clients.ts          # GraphQL client wiring (uses gqlkit SDK)
 │   ├── graft-client.ts.example # The client file generated admin pages import; copy to use
 │   ├── gql-hooks.ts            # React Query hooks over the GraphQL SDK
@@ -59,7 +60,7 @@ The component kit, ported from shadcn onto Base UI via **basecn** (accordion, bu
 
 ### `components/admin-shell.tsx` — the dashboard shell
 
-The layout that wraps dashboard pages: the sidebar, the `PageHeader`, and the `Surface` container. Its links are the `NAV_SECTIONS` array in `components/nav-sections.ts`, unless a page passes `sections` of its own. The nav file is one of the first you'll customize when making the app your own.
+The layout that wraps dashboard pages: the sidebar, the `PageHeader`, and the `Surface` container. Its links are the `NAV_SECTIONS` array in `components/nav-sections.ts`, unless a page passes `sections` of its own. The app's name and the signed-in user come from `components/app-identity.ts`. The two are among the first files you'll customize when making the app your own.
 
 ### `components/form/form-kit.tsx` — form scaffolding
 

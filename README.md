@@ -128,7 +128,7 @@ Everything is tokens in `src/styles.css` — edit the `oklch` color variables an
 Delete `src/routes/demo/` and `src/demo/`, then replace the `/` redirect in `src/routes/index.tsx`, the links in `src/components/nav-sections.ts` and the `StoreDevtools` line in `src/routes/__root.tsx`. Nothing else depends on the demo.
 
 **How do I rebrand it as my own app?**
-Drop a square logo at `public/logo-source.png`, run `task branding:gen`, and update `public/manifest.json` + `SITE_NAME` in `src/lib/seo.ts`. The in-app `/demo/branding` page walks through every asset.
+Drop a square logo at `public/logo-source.png`, run `task branding:gen`, and update `public/manifest.json` + `APP` in `src/components/app-identity.ts`. The in-app `/demo/branding` page walks through every asset.
 
 ## License
 

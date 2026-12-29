@@ -398,7 +398,7 @@ export const Route = createFileRoute("/demo/server-table")({
 
 ### Typesafe titles — `seo()` + the `head` option
 
-Per-route document titles go through `seo()` in `src/lib/seo.ts`, used with the route `head` option. `seo({ title })` returns the exact `{ meta: [...] }` shape TanStack Router expects and formats the title as `"<title> · Volt"` (the deepest matched route wins, overriding the root default). The root `__root.tsx` sets the base `head` (charset, viewport, favicon/manifest links, default `"Volt"` title). Never write raw `<title>` tags or hand-build the meta array — call `seo()`.
+Per-route document titles go through `seo()` in `src/lib/seo.ts`, used with the route `head` option. `seo({ title })` returns the exact `{ meta: [...] }` shape TanStack Router expects and formats the title as `"<title> · <APP.name>"` (the deepest matched route wins, overriding the root default). The root `__root.tsx` sets the base `head` (charset, viewport, favicon/manifest links, the app's name as the default title). Never write raw `<title>` tags or hand-build the meta array — call `seo()`.
 
 ### Root + context
 
@@ -614,7 +614,7 @@ When repointing a shared-infra module (`gql-clients.ts`, an env module — anyth
 
 ## 14 · Auth — pattern retained for reference; not yet wired in Volt
 
-Volt ships **no auth**. `AdminShell`'s `UserMenu` shows a static demo identity ("Demo User"), and there's no `AuthGate` in `__root.tsx`. The hooks are in place for when you add it: `createApiClient()` already reads `authsvc.access` + `authsvc.workspace` from `localStorage` and injects `Authorization` / `X-Workspace-Id`. When wiring real auth:
+Volt ships **no auth**. `AdminShell`'s `UserMenu` shows what `useAppUser()` in `src/components/app-identity.ts` returns, a static demo identity until you read your session there, and there's no `AuthGate` in `__root.tsx`. The hooks are in place for when you add it: `createApiClient()` already reads `authsvc.access` + `authsvc.workspace` from `localStorage` and injects `Authorization` / `X-Workspace-Id`. When wiring real auth:
 
 - Gate the app in `__root.tsx`, with public routes for login / API / oauth.
 - Add cached `getMe()` / `getWorkspaces()` singletons + resets (§7) and a 401 refresh-and-retry in `createApiClient()`'s `fetch` override.
@@ -634,7 +634,7 @@ Volt has no shared media-grid component. `Thumb` (`admin-shell.tsx`) is the only
 
 ## 18 · Toasts, errors, loading
 
-- **Toast:** `sonner`. The `<Toaster theme="system" richColors closeButton position="bottom-right" />` is mounted once in `__root.tsx` — never add a second `Toaster`. Fire with `toast.success("Saved")` / `toast.error("Failed: " + msg)`.
+- **Toast:** `sonner`. The `<Toaster theme="system" richColors closeButton position="top-center" />` is mounted once in `__root.tsx` — never add a second `Toaster`. Fire with `toast.success("Saved")` / `toast.error("Failed: " + msg)`.
 - **Error states:** surface `error` from the Query hook near the failing surface or via a toast; give error boundaries a useful message + a retry/back action, not just "Something went wrong."
 - **Empty states:** `ServerDataTable`'s `emptyMessage` / `emptyDescription` / `emptyAction`; for ad-hoc lists render a styled empty branch, never a bare `<p>No results.</p>`.
 - **Loading:** read `isLoading` / `isPending` from the hook; skeletons via `ui/skeleton.tsx` (gate behind a delay flag — §7).

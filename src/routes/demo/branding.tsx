@@ -51,7 +51,7 @@ const ASSETS: Array<{
 		src: "/icon.svg",
 		label: "icon.svg",
 		spec: "vector mark",
-		usedBy: "Sidebar logo (admin-shell.tsx)",
+		usedBy: "Sidebar logo (app-identity.ts)",
 	},
 	{
 		src: "/logo.svg",
@@ -132,12 +132,8 @@ function BrandingDemo() {
 								what="<link> tags: rel=icon, apple-touch-icon (180×180), and manifest."
 							/>
 							<WiredRow
-								file="src/components/admin-shell.tsx"
-								what="The sidebar <img> (/icon.svg) — swap for your logo mark."
-							/>
-							<WiredRow
-								file="src/lib/seo.ts"
-								what="SITE_NAME — the title suffix on every page. Rename it here."
+								file="src/components/app-identity.ts"
+								what="APP — the sidebar's logo (/icon.svg), name and tagline; the name is the title suffix on every page too."
 							/>
 						</div>
 					</section>
@@ -185,16 +181,18 @@ function BrandingDemo() {
 								<code className="font-mono">name</code>,{" "}
 								<code className="font-mono">theme_color</code>) and{" "}
 								<code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[12px]">
-									SITE_NAME
+									APP
 								</code>{" "}
-								in <code className="font-mono">src/lib/seo.ts</code>.
-							</li>
-							<li>
-								Swap the sidebar logo <code className="font-mono">src</code> in{" "}
-								<code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[12px]">
-									src/components/admin-shell.tsx
+								in{" "}
+								<code className="font-mono">
+									src/components/app-identity.ts
 								</code>
 								.
+							</li>
+							<li>
+								Point the sidebar logo,{" "}
+								<code className="font-mono">APP.logo</code> in the same file, at
+								your mark.
 							</li>
 							<li>
 								Hard-refresh (favicons cache aggressively — ⌘⇧R / Ctrl-F5).
