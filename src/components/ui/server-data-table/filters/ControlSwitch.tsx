@@ -150,6 +150,7 @@ export function ControlSwitch<TWhere>({
 			return (
 				<DateControl
 					operator={operator}
+					day={field.day}
 					value={value as string | undefined}
 					onChange={(v) => onChange(v)}
 					onCommit={(v) => onCommit(v)}

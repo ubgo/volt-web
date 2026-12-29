@@ -317,6 +317,9 @@ export type DateFilterField<
 	TId extends string = string,
 > = BaseFilterField<TWhere, DateFilterCondition, TId> & {
 	type: "date"
+	/** The value is a calendar day, `YYYY-MM-DD`: the same day in every time
+	 *  zone. Without it the value is the moment that day begins here. */
+	day?: boolean
 }
 
 export type DateRangeFilterField<

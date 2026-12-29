@@ -3,6 +3,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import type { DateRangeValue, FilterCondition, FilterFieldDef } from "../types"
 import { formatRangeLabel } from "./controls/datePresets"
+import { dayAsDate } from "./day"
 import { FilterValuePopover } from "./FilterValuePopover"
 import { operatorArity, operatorLabel } from "./operators"
 
@@ -125,7 +126,7 @@ function formatValue<TWhere>(
 
 	if (field.type === "date") {
 		if (!cond.value) return ""
-		return new Date(cond.value as string).toLocaleDateString(undefined, {
+		return dayAsDate(cond.value as string).toLocaleDateString(undefined, {
 			month: "short",
 			day: "numeric",
 			year: "numeric",
