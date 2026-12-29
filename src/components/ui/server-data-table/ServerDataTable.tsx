@@ -349,6 +349,18 @@ export function ServerDataTable<
 		() => visibleColumns.reduce((sum, c) => sum + widthFor(c), 0),
 		[visibleColumns, widthFor],
 	)
+	// The last column of data has no width of its own: the table is at least
+	// as wide as its frame, and what is over goes to this column alone, so
+	// the others keep the widths they were given or dragged to.
+	const lastCol = React.useMemo(
+		() => visibleColumns.filter((c) => c.id !== ACTIONS_COL_ID).at(-1),
+		[visibleColumns],
+	)
+	const cellWidth = React.useCallback(
+		(col: DataTableColumn<TNode>) =>
+			col === lastCol ? undefined : widthFor(col),
+		[lastCol, widthFor],
+	)
 
 	// ── Resize handler ───────────────────────────────────────────────────
 	const { startResize } = useColumnResize({
@@ -636,8 +648,12 @@ export function ServerDataTable<
 					<Table
 						// tableLayout: fixed makes column widths actually stick.
 						// width = sum of column widths so horizontal scroll works when
-						// the table is wider than its container.
-						style={{ tableLayout: "fixed", width: totalWidth }}
+						// the table is wider than its container; a narrower one fills it.
+						style={{
+							tableLayout: "fixed",
+							width: totalWidth,
+							minWidth: "100%",
+						}}
 						className={cn(
 							// Excel-style grid lines: visible horizontal + vertical lines
 							"[&_tr]:border-b [&_tr]:border-border",
@@ -669,7 +685,7 @@ export function ServerDataTable<
 									return (
 										<TableHead
 											key={col.id}
-											style={{ width: widthFor(col) }}
+											style={{ width: cellWidth(col) }}
 											data-col-id={col.id}
 											className={cn(
 												"group/header text-muted-foreground relative h-8 px-3 text-[10px] font-semibold uppercase tracking-wider",
@@ -797,7 +813,7 @@ export function ServerDataTable<
 											rowId={getRowId ? getRowId(row) : String(i)}
 											actions={rowActions ? rowActions(row, ctx) : []}
 											columns={visibleColumns}
-											widthFor={widthFor}
+											cellWidth={cellWidth}
 											rowSizing={rowSizing}
 											rowClassName={rowClassName?.(row, i)}
 										/>
@@ -885,7 +901,7 @@ function BodyRow<TNode>({
 	rowId,
 	actions,
 	columns,
-	widthFor,
+	cellWidth,
 	rowSizing,
 	rowClassName,
 }: {
@@ -894,7 +910,7 @@ function BodyRow<TNode>({
 	rowId: string
 	actions: ActionItem[]
 	columns: DataTableColumn<TNode>[]
-	widthFor: (col: DataTableColumn<TNode>) => number
+	cellWidth: (col: DataTableColumn<TNode>) => number | undefined
 	rowSizing: string
 	rowClassName?: string
 }) {
@@ -919,7 +935,7 @@ function BodyRow<TNode>({
 				{columns.map((col) => (
 					<TableCell
 						key={col.id}
-						style={{ width: widthFor(col) }}
+						style={{ width: cellWidth(col) }}
 						// overflow-hidden + whitespace-nowrap protects the column
 						// width without text-overflow:ellipsis. The ellipsis would
 						// render `…` even for cells whose only content is a Menu
