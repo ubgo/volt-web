@@ -6,7 +6,7 @@ A guided tour of assembling a real admin page in Volt: the app shell, a list/CRU
 
 Every top-level page wraps its content in `AdminShell` and opens with a `PageHeader`. Both live in [`src/components/admin-shell.tsx`](../../src/components/admin-shell.tsx).
 
-`AdminShell` renders the persistent chrome: a sticky sidebar (logo, grouped nav, `ThemeToggle`, and a bottom user menu) on desktop, a scrollable top nav on mobile, and your page as `children` in the main column. You do not configure it per page — you nest inside it:
+`AdminShell` renders the persistent chrome: a sticky sidebar (logo, grouped nav, `ThemeToggle`, and a bottom user menu) on desktop, a scrollable top nav on mobile, and your page as `children` in the main column. The links are the app's `NAV_SECTIONS` in [`src/components/nav-sections.ts`](../../src/components/nav-sections.ts), so a page just nests inside it; an area with a menu of its own passes `sections`:
 
 ```tsx
 import { AdminShell, PageHeader } from "@/components/admin-shell"
@@ -34,7 +34,7 @@ function MyPage() {
 | `secondaryActions` | Secondary buttons, rendered left of the primary action |
 | `right` | An escape-hatch slot for anything else on the right |
 
-For grouped content inside the body, wrap sections in `Surface` — a rounded, bordered, shadowed card (`rounded-xl border bg-background shadow-sm overflow-hidden`) that accepts a `className`. Use it to frame tables and panels. The file also exports `Thumb` (a square thumbnail with a fallback for missing images); the shared status pill `StatusBadge` lives in `@/demo/form/form-kit`, not here.
+For grouped content inside the body, wrap sections in `Surface` — a rounded, bordered, shadowed card (`rounded-xl border bg-background shadow-sm overflow-hidden`) that accepts a `className`. Use it to frame tables and panels. The file also exports `Thumb` (a square thumbnail with a fallback for missing images); the shared status pill `StatusBadge` lives in `@/components/form/form-kit`, not here.
 
 ## A list / CRUD page with ServerDataTable
 
@@ -120,13 +120,21 @@ The `queryFn` is a **connection adapter**. Against a real backend you return a G
 />
 ```
 
+### Filter operators
+
+A filter field offers every operator of its type. Set `operators` when its `toWhere` understands fewer: the picker then offers only those, and starts on the type's usual one if it is listed, else on the first.
+
+```tsx
+{ id: "code", type: "text", label: "Code", operators: ["eq"], toWhere: (c) => ({ code: c.value }) }
+```
+
 ### Row actions
 
 Add a per-row menu with the `rowActions` prop rather than a custom column. Each `ActionItem` is one of three shapes: an `onAction` callback, a `url` link, or a `mutation` (a React Query mutation config with optional confirm dialog). The factory receives a `ctx` with `refetch()` so an action can refresh the table after it runs.
 
 ## Forms with TanStack Form
 
-Forms use **TanStack Form** with **Zod** validation, wrapped by a small form-kit. The canonical minimal example is [`src/routes/demo/form.simple.tsx`](../../src/routes/demo/form.simple.tsx); the field kit is in `src/demo/form/`. See [`../rules/frontend.md`](../rules/frontend.md) §6 for the rules.
+Forms use **TanStack Form** with **Zod** validation, laid out with a small form-kit. The canonical minimal example is [`src/routes/demo/form.simple.tsx`](../../src/routes/demo/form.simple.tsx); the form-kit is in `src/components/form/`, the demo's bound fields in `src/demo/form/`. See [`../rules/frontend.md`](../rules/frontend.md) §6 for the rules.
 
 `useAppForm` (from `@/demo/form/use-app-form`) is a `createFormHook` instance pre-bound with field components (`TextField`, `TextArea`, `Select`) and a `SubscribeButton` that disables itself while submitting. You give it default values, validators, and an `onSubmit`:
 
@@ -150,7 +158,7 @@ const form = useAppForm({
 </form>
 ```
 
-Validation errors surface as quiet 11px destructive text under each field once it's touched. For richer layouts, the form-kit (`src/demo/form/form-kit.tsx`) supplies the visual scaffolding — all styled to the control-density tokens so fields never drift in height:
+Validation errors surface as quiet 11px destructive text under each field once it's touched. For richer layouts, the form-kit (`src/components/form/form-kit.tsx`) supplies the visual scaffolding — all styled to the control-density tokens so fields never drift in height:
 
 | Helper | Purpose |
 |---|---|
@@ -161,8 +169,30 @@ Validation errors surface as quiet 11px destructive text under each field once i
 | `SwitchRow` | Label + description on the left, a control on the right |
 | `DateField` | An outline trigger button that opens the `Calendar` in a `Popover` |
 | `ReadonlyValue` | A read-only display sized to match editable inputs |
+| `StatusBadge` | The status pill for tables, lists and forms |
 
 Browse `/demo/form/kitchen-sink` in the running app to see the field kit in full.
+
+## Pages from a generator
+
+Admin pages printed by a code generator use the same pieces as hand-written ones: `AdminShell`, `ServerDataTable`, the inputs in `ui/`, and the form-kit. Three places in the app belong to you:
+
+- **The client.** [`src/lib/graft-client.ts.example`](../../src/lib/graft-client.ts.example) shows the one file that says where the API is served and who the caller is. Copy it to `graft-client.ts` once the typed client is generated; until then it has nothing to import.
+- **The routes.** Generated pages live in `src/generated/`, outside `src/routes`. A `__virtual.ts` file in a routes folder mounts them with `@tanstack/virtual-file-routes`; the router plugin picks it up without configuration. The paths are relative to that folder, and any of them can point at a page of your own instead:
+
+  ```ts
+  // src/routes/admin/__virtual.ts
+  import { defineVirtualSubtreeConfig, index, route } from "@tanstack/virtual-file-routes"
+
+  export default defineVirtualSubtreeConfig([
+    route("customers", [
+      index("../../generated/admin/customers/list_gen.tsx"),
+      route("$id", "../../generated/admin/customers/record_gen.tsx"),
+    ]),
+  ])
+  ```
+
+- **The menu.** Add the generated links to `NAV_SECTIONS` in `nav-sections.ts`. An item without an `icon` is fine.
 
 ## Per-route document titles
 

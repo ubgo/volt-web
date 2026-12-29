@@ -3,10 +3,10 @@ import { useStore } from "@tanstack/react-store"
 import { Boxes } from "lucide-react"
 
 import { AdminShell, PageHeader } from "@/components/admin-shell"
+import { ReadonlyValue } from "@/components/form/form-kit"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { deriveFullName, store } from "@/demo/data/store"
-import { ReadonlyValue } from "@/demo/form/form-kit"
 import { seo } from "@/lib/seo"
 
 export const Route = createFileRoute("/demo/store")({

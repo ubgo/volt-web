@@ -12,10 +12,10 @@ import {
 import { cn } from "@/lib/utils"
 
 // ──────────────────────────────────────────────────────────────────────────
-// Shared form scaffolding for the demo showcase pages. Everything here is
-// styled to the project's control-density tokens (see styles.css) so all
-// three showcase forms read identically: compact cards, 11px hint/error text,
-// tight 1.5-gap fields.
+// Shared form scaffolding, for hand-written and generated pages alike.
+// Everything here is styled to the project's control-density tokens (see
+// styles.css) so every form reads identically: compact cards, 11px hint/error
+// text, tight 1.5-gap fields.
 // ──────────────────────────────────────────────────────────────────────────
 
 /** A labelled field wrapper: label · control · optional hint/error. */

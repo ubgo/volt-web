@@ -17,11 +17,13 @@ src/
 ├── components/
 │   ├── ui/                     # The design system (basecn / Base UI components)
 │   │   └── server-data-table/  # ServerDataTable: server-paginated/sorted/filtered table
-│   ├── admin-shell.tsx         # Dashboard layout: sidebar, PageHeader, Surface, NAV_SECTIONS
+│   ├── form/                   # form-kit: Field, FormSection, StatusBadge, … shared by every form and list
+│   ├── admin-shell.tsx         # Dashboard layout: sidebar, PageHeader, Surface
+│   ├── nav-sections.ts         # NAV_SECTIONS: the app's sidebar links
 │   └── theme-toggle.tsx        # Light/dark switch
-├── demo/                       # Demo-only helpers (form kit, mock data) — deletable
+├── demo/                       # Demo-only helpers (form hook, mock data) — deletable
 │   ├── data/                   # Fake data + store demos
-│   └── form/                   # The form kit used by the form demos
+│   └── form/                   # useAppForm and its bound fields, used by the form demos
 ├── integrations/               # Self-contained, pluggable modules
 │   ├── drizzle/                # Drizzle ORM: client, schema, config, env, migrations, Taskfile
 │   ├── trpc/                   # tRPC: init, procedures, routers, react client
@@ -35,6 +37,7 @@ src/
 │   ├── theme.ts                # Theme init / persistence
 │   ├── seo.ts                  # seo() helper + SITE_NAME for per-route <head>
 │   ├── gql-clients.ts          # GraphQL client wiring (uses gqlkit SDK)
+│   ├── graft-client.ts.example # The client file generated admin pages import; copy to use
 │   ├── gql-hooks.ts            # React Query hooks over the GraphQL SDK
 │   ├── client-datatable.ts     # Client-side table helpers
 │   └── middleware.ts           # Server middleware
@@ -56,7 +59,11 @@ The component kit, ported from shadcn onto Base UI via **basecn** (accordion, bu
 
 ### `components/admin-shell.tsx` — the dashboard shell
 
-The layout that wraps dashboard pages: the sidebar, the `PageHeader`, and the `Surface` container. Navigation is driven by the `NAV_SECTIONS` array in this file — edit it to change the sidebar. This is one of the files you'll customize first when making the app your own.
+The layout that wraps dashboard pages: the sidebar, the `PageHeader`, and the `Surface` container. Its links are the `NAV_SECTIONS` array in `components/nav-sections.ts`, unless a page passes `sections` of its own. The nav file is one of the first you'll customize when making the app your own.
+
+### `components/form/form-kit.tsx` — form scaffolding
+
+The field wrapper, form card, action row, read-only value and status pill that every form and list shares. See [building-a-page.md](building-a-page.md#forms-with-tanstack-form).
 
 ### `integrations/` — pluggable modules
 
@@ -91,9 +98,9 @@ Tailwind v4 plus the design tokens that drive the whole UI: color tokens in `okl
 The demos are deliberately quarantined so you can delete them cleanly. Everything demo-related lives in exactly two places:
 
 - `src/routes/demo/` — every demo page (the dashboard, component gallery, tables, forms, RPC/SSR showcases).
-- `src/demo/` — demo-only helpers (the form kit and mock data those pages use).
+- `src/demo/` — demo-only helpers (the `useAppForm` hook and mock data those pages use).
 
-Nothing outside those two folders imports from them, except the `/` redirect in `src/routes/index.tsx` and the `NAV_SECTIONS` links in `src/components/admin-shell.tsx`. Delete both folders, update those two references, and the demos are gone with nothing left dangling. The step-by-step is in [making-it-yours.md](making-it-yours.md).
+Three places outside those folders refer to them: the `/` redirect in `src/routes/index.tsx`, the `NAV_SECTIONS` links in `src/components/nav-sections.ts`, and the `StoreDevtools` plugin in `src/routes/__root.tsx`. Delete both folders, update those three references, and the demos are gone with nothing left dangling. The step-by-step is in [making-it-yours.md](making-it-yours.md).
 
 ## The `volt/` layer
 

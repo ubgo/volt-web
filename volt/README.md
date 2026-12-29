@@ -132,7 +132,7 @@ The demos use Drizzle + PostgreSQL. Set `DATABASE_URL` and run `task db:push`. I
 Everything is tokens in `src/styles.css` — edit the `oklch` color variables and the control-density variables. Both light and dark are defined there; the theme toggle is FOUC-safe.
 
 **How do I remove all the demo/example code?**
-Delete `src/routes/demo/` and `src/demo/`, then replace the `/` redirect in `src/routes/index.tsx`. The demo is fully quarantined, so nothing else depends on it.
+Delete `src/routes/demo/` and `src/demo/`, then replace the `/` redirect in `src/routes/index.tsx`, the links in `src/components/nav-sections.ts` and the `StoreDevtools` line in `src/routes/__root.tsx`. Nothing else depends on the demo.
 
 **How do I rebrand it as my own app?**
 Drop a square logo at `public/logo-source.png`, run `task branding:gen`, and update `public/manifest.json` + `SITE_NAME` in `src/lib/seo.ts`. The in-app `/demo/branding` page walks through every asset.
