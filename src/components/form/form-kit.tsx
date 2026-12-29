@@ -115,7 +115,7 @@ export function ReadonlyValue({
 	return (
 		<div
 			className={cn(
-				"flex h-(--control-height) items-center rounded-md border border-border bg-muted/50 px-(--control-padding-x) text-(length:--control-font-size) text-foreground",
+				"flex min-h-(--control-height) items-center rounded-md border border-border bg-muted/50 px-(--control-padding-x) py-1 whitespace-pre-wrap wrap-anywhere text-(length:--control-font-size) text-foreground",
 				className,
 			)}
 		>

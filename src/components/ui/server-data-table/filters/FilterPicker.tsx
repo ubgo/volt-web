@@ -308,7 +308,12 @@ function ValueEditor<TWhere>({
 		React.useState<FilterOperator>(initialOperator)
 	const [value, setValue] = React.useState<unknown>(initialValue)
 	// Relation labels (value→display name) reported by RelationControl.
-	const [labels, setLabels] = React.useState<Record<string, string>>({})
+	// A ref, not state: picking one record reports its label and commits in the
+	// same event, before a new state would be there to read.
+	const labels = React.useRef<Record<string, string>>({})
+	const setLabels = (next: Record<string, string>) => {
+		labels.current = next
+	}
 
 	// Switching between single (eq/neq) and multi (in/notIn) operators
 	// invalidates the current value shape — reseed with the right default.
@@ -329,7 +334,11 @@ function ValueEditor<TWhere>({
 	const commit = (overrideValue?: unknown) => {
 		const v = overrideValue !== undefined ? overrideValue : value
 		if (arity === 0 || isValidValue(arity, v)) {
-			onApply(operator, v, Object.keys(labels).length > 0 ? labels : undefined)
+			onApply(
+				operator,
+				v,
+				Object.keys(labels.current).length > 0 ? labels.current : undefined,
+			)
 		}
 	}
 
