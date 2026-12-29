@@ -349,17 +349,21 @@ export function ServerDataTable<
 		() => visibleColumns.reduce((sum, c) => sum + widthFor(c), 0),
 		[visibleColumns, widthFor],
 	)
-	// The last column of data has no width of its own: the table is at least
-	// as wide as its frame, and what is over goes to this column alone, so
-	// the others keep the widths they were given or dragged to.
-	const lastCol = React.useMemo(
-		() => visibleColumns.filter((c) => c.id !== ACTIONS_COL_ID).at(-1),
-		[visibleColumns],
-	)
+	// The table is at least as wide as its frame. What is over goes to the
+	// columns nobody gave a width, in the definition or by dragging, and to
+	// the last column of data when each has one: a column so filled has no
+	// width here, and never less than its default.
+	const filling = React.useMemo(() => {
+		const data = visibleColumns.filter((c) => c.id !== ACTIONS_COL_ID)
+		const free = data.filter(
+			(c) => c.size === undefined && state.columnSizes[c.id] === undefined,
+		)
+		return new Set((free.length ? free : data.slice(-1)).map((c) => c.id))
+	}, [visibleColumns, state.columnSizes])
 	const cellWidth = React.useCallback(
 		(col: DataTableColumn<TNode>) =>
-			col === lastCol ? undefined : widthFor(col),
-		[lastCol, widthFor],
+			filling.has(col.id) ? undefined : widthFor(col),
+		[filling, widthFor],
 	)
 
 	// ── Resize handler ───────────────────────────────────────────────────
