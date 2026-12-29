@@ -14,6 +14,7 @@ All notable changes to Volt are documented here. The format is based on [Keep a 
 
 ### Changed
 - The form-kit (`Field`, `FormSection`, `StatusBadge`, …) moved from `src/demo/form/` to `src/components/form/form-kit.tsx`, so it stays when the demo is deleted. Change imports of `@/demo/form/form-kit` to `@/components/form/form-kit`.
+- Toasts show at the bottom right; at the top right they covered a page's action buttons.
 - The sidebar links moved from `admin-shell.tsx` to `src/components/nav-sections.ts`.
 - The app's `tsconfig.json` leaves out `scripts/`, which is a package with its own dependencies and `tsconfig.json`; `task typecheck` now passes on a fresh install.
 - Licensed under the Apache License 2.0 (previously a proprietary license); the repository is now public.

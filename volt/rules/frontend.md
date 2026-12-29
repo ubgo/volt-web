@@ -634,7 +634,7 @@ Volt has no shared media-grid component. `Thumb` (`admin-shell.tsx`) is the only
 
 ## 18 · Toasts, errors, loading
 
-- **Toast:** `sonner`. The `<Toaster theme="system" richColors closeButton position="top-right" />` is mounted once in `__root.tsx` — never add a second `Toaster`. Fire with `toast.success("Saved")` / `toast.error("Failed: " + msg)`.
+- **Toast:** `sonner`. The `<Toaster theme="system" richColors closeButton position="bottom-right" />` is mounted once in `__root.tsx` — never add a second `Toaster`. Fire with `toast.success("Saved")` / `toast.error("Failed: " + msg)`.
 - **Error states:** surface `error` from the Query hook near the failing surface or via a toast; give error boundaries a useful message + a retry/back action, not just "Something went wrong."
 - **Empty states:** `ServerDataTable`'s `emptyMessage` / `emptyDescription` / `emptyAction`; for ad-hoc lists render a styled empty branch, never a bare `<p>No results.</p>`.
 - **Loading:** read `isLoading` / `isPending` from the hook; skeletons via `ui/skeleton.tsx` (gate behind a delay flag — §7).

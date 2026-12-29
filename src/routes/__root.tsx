@@ -109,7 +109,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			</head>
 			<body>
 				{children}
-				<Toaster theme="system" richColors closeButton position="top-right" />
+				<Toaster theme="system" richColors closeButton position="bottom-right" />
 				<TanStackDevtools
 					config={{
 						position: "bottom-right",
