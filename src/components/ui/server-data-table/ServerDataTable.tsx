@@ -12,6 +12,7 @@ import { RowActions } from "./actions/RowActions"
 import { useRowContextMenu } from "./actions/RowContextMenu"
 import { ColumnHeaderMenu } from "./columns/ColumnHeaderMenu"
 import { ColumnVisibilityMenu } from "./columns/ColumnVisibilityMenu"
+import { fromEnd, stickyLast } from "./columns/sticky"
 import { useColumnResize } from "./columns/useColumnResize"
 import { buildWhere } from "./filters/buildWhere"
 import { FilterBar } from "./filters/FilterBar"
@@ -298,6 +299,7 @@ export function ServerDataTable<
 					hideable: false,
 					resizable: false,
 					draggable: false,
+					sticky: true,
 				},
 				// Per-row actions are rendered through the dropdown trigger.
 				// The button is taller than a row's line of text, so its cell
@@ -315,11 +317,12 @@ export function ServerDataTable<
 	 * effectiveOrder: explicit column order applied to user-defined columns.
 	 * - If state.columnOrder is set, use it (sort allColumns to match).
 	 * - Newly-added columns not in state.columnOrder are appended at the end.
-	 * - Actions column is forced to the rightmost position.
+	 * - Columns that stay in view stand after the others, the actions column
+	 *   rightmost.
 	 */
 	const effectiveOrder = React.useMemo(() => {
 		if (state.columnOrder.length === 0) {
-			return allColumns
+			return stickyLast(allColumns)
 		}
 		const known = new Set(state.columnOrder)
 		const indexOf = (id: string) => state.columnOrder.indexOf(id)
@@ -330,7 +333,11 @@ export function ServerDataTable<
 			(c) => c.id !== ACTIONS_COL_ID && !known.has(c.id),
 		)
 		const actionsCol = allColumns.find((c) => c.id === ACTIONS_COL_ID)
-		return [...ordered, ...newcomers, ...(actionsCol ? [actionsCol] : [])]
+		return stickyLast([
+			...ordered,
+			...newcomers,
+			...(actionsCol ? [actionsCol] : []),
+		])
 	}, [allColumns, state.columnOrder])
 
 	// Visible columns (effectiveOrder minus hidden), dedup'd by id as a
@@ -355,12 +362,17 @@ export function ServerDataTable<
 		() => visibleColumns.reduce((sum, c) => sum + widthFor(c), 0),
 		[visibleColumns, widthFor],
 	)
+	// Where the columns that stay in view stand, from the end of the row.
+	const ends = React.useMemo(
+		() => fromEnd(visibleColumns, widthFor),
+		[visibleColumns, widthFor],
+	)
 	// The table is at least as wide as its frame. What is over goes to the
 	// columns nobody gave a width, in the definition or by dragging, and to
 	// the last column of data when each has one: a column so filled has no
 	// width here, and never less than its default.
 	const filling = React.useMemo(() => {
-		const data = visibleColumns.filter((c) => c.id !== ACTIONS_COL_ID)
+		const data = visibleColumns.filter((c) => !c.meta?.sticky)
 		const free = data.filter(
 			(c) => c.size === undefined && state.columnSizes[c.id] === undefined,
 		)
@@ -685,6 +697,7 @@ export function ServerDataTable<
 									const reorderable =
 										!isActions &&
 										enableColumnReorder &&
+										!col.meta?.sticky &&
 										col.meta?.draggable !== false
 									const resizable =
 										!isActions &&
@@ -695,10 +708,12 @@ export function ServerDataTable<
 									return (
 										<TableHead
 											key={col.id}
-											style={{ width: cellWidth(col) }}
+											sticky={ends.has(col.id)}
+											style={{ width: cellWidth(col), right: ends.get(col.id) }}
 											data-col-id={col.id}
 											className={cn(
-												"group/header text-muted-foreground relative h-8 px-3 text-[10px] font-semibold uppercase tracking-wider",
+												"group/header text-muted-foreground h-8 px-3 text-[10px] font-semibold uppercase tracking-wider",
+												!ends.has(col.id) && "relative",
 												col.meta?.className,
 											)}
 											// Drop target lives on the whole th so the user can
@@ -824,6 +839,7 @@ export function ServerDataTable<
 											actions={rowActions ? rowActions(row, ctx) : []}
 											columns={visibleColumns}
 											cellWidth={cellWidth}
+											ends={ends}
 											rowSizing={rowSizing}
 											rowClassName={rowClassName?.(row, i)}
 										/>
@@ -912,6 +928,7 @@ function BodyRow<TNode>({
 	actions,
 	columns,
 	cellWidth,
+	ends,
 	rowSizing,
 	rowClassName,
 }: {
@@ -921,6 +938,7 @@ function BodyRow<TNode>({
 	actions: ActionItem[]
 	columns: DataTableColumn<TNode>[]
 	cellWidth: (col: DataTableColumn<TNode>) => number | undefined
+	ends: Map<string, number>
 	rowSizing: string
 	rowClassName?: string
 }) {
@@ -945,7 +963,8 @@ function BodyRow<TNode>({
 				{columns.map((col) => (
 					<TableCell
 						key={col.id}
-						style={{ width: cellWidth(col) }}
+						sticky={ends.has(col.id)}
+						style={{ width: cellWidth(col), right: ends.get(col.id) }}
 						// overflow-hidden + whitespace-nowrap protects the column
 						// width without text-overflow:ellipsis. The ellipsis would
 						// render `…` even for cells whose only content is a Menu
@@ -956,6 +975,8 @@ function BodyRow<TNode>({
 						className={cn(
 							rowSizing,
 							"overflow-hidden whitespace-nowrap px-3 align-middle",
+							ends.has(col.id) &&
+								"group-hover/row:bg-[color-mix(in_oklab,var(--color-muted)_40%,var(--color-background))]",
 							col.meta?.className,
 						)}
 					>

@@ -30,6 +30,11 @@ export type ColumnMeta = {
 	/** Whether this column can be drag-reordered.
 	 *  Default: inherits the table-level `enableColumnReorder`. */
 	draggable?: boolean
+	/** Stays in view at the end of the row while a table wider than its frame
+	 *  is scrolled sideways, as a column of buttons does. Such columns stand
+	 *  after all others, and the menu of a row (`rowActions`) after them.
+	 *  Default: false. */
+	sticky?: boolean
 }
 
 /**
