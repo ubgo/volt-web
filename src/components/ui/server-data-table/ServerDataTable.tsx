@@ -300,7 +300,13 @@ export function ServerDataTable<
 					draggable: false,
 				},
 				// Per-row actions are rendered through the dropdown trigger.
-				cell: (row) => <RowActions actions={rowActions(row, ctx)} />,
+				// The button is taller than a row's line of text, so its cell
+				// counts less of it (-my-1) and the row is as high as without.
+				cell: (row) => (
+					<div className="-my-1 flex justify-end">
+						<RowActions actions={rowActions(row, ctx)} />
+					</div>
+				),
 			},
 		]
 	}, [userColumns, rowActions, ctx])
