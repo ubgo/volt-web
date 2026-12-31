@@ -156,12 +156,12 @@ See `volt/docs/design-system.md`. **Reuse `src/components/ui/` before building a
 
 `src/components/admin-shell.tsx` exports the shell building blocks — import these, don't re-create them:
 
-- `AdminShell` — the sidebar + main layout (`w-[248px]` sidebar, sectioned nav, mobile top bar).
+- `AdminShell` — the sidebar + main layout (`w-[248px]` sidebar, sectioned nav, mobile top bar). Its links are the app's `NAV_SECTIONS` (`src/components/nav-sections.ts`); pass `sections` for others.
 - `PageHeader` — the title row (icon · title · subtitle · secondaryActions · primaryAction · right), see §12.
 - `Surface` — a rounded card (`rounded-xl border border-border bg-background shadow-sm overflow-hidden`) to wrap tables/sections.
 - `Thumb` — square thumbnail with `referrerPolicy="no-referrer"` + an `ImageOff` fallback.
 
-`StatusBadge` (tone-based status pill) lives in `src/demo/form/form-kit.tsx`, not admin-shell — import it from there.
+`StatusBadge` (tone-based status pill) lives in `src/components/form/form-kit.tsx`, not admin-shell — import it from there.
 
 ### `data-slot`, `cn()`, `render` (not `asChild`)
 
@@ -301,7 +301,7 @@ function SimpleForm() {
 }
 ```
 
-### Field scaffolding (`src/demo/form/form-kit.tsx`)
+### Field scaffolding (`src/components/form/form-kit.tsx`)
 
 Reusable, all styled to the density tokens — use these instead of hand-rolling field chrome:
 
@@ -398,7 +398,7 @@ export const Route = createFileRoute("/demo/server-table")({
 
 ### Typesafe titles — `seo()` + the `head` option
 
-Per-route document titles go through `seo()` in `src/lib/seo.ts`, used with the route `head` option. `seo({ title })` returns the exact `{ meta: [...] }` shape TanStack Router expects and formats the title as `"<title> · Volt"` (the deepest matched route wins, overriding the root default). The root `__root.tsx` sets the base `head` (charset, viewport, favicon/manifest links, default `"Volt"` title). Never write raw `<title>` tags or hand-build the meta array — call `seo()`.
+Per-route document titles go through `seo()` in `src/lib/seo.ts`, used with the route `head` option. `seo({ title })` returns the exact `{ meta: [...] }` shape TanStack Router expects and formats the title as `"<title> · <APP.name>"` (the deepest matched route wins, overriding the root default). The root `__root.tsx` sets the base `head` (charset, viewport, favicon/manifest links, the app's name as the default title). Never write raw `<title>` tags or hand-build the meta array — call `seo()`.
 
 ### Root + context
 
@@ -466,7 +466,7 @@ import {
   ServerDataTable,
 } from "@/components/ui/server-data-table"
 import { clientConnection } from "@/lib/client-datatable"
-import { StatusBadge, type StatusTone } from "@/demo/form/form-kit"
+import { StatusBadge, type StatusTone } from "@/components/form/form-kit"
 
 type Row = { id: string; name: string; email: string; status: Status; mrr: number }
 type Where = { search?: string; status?: Status; minMrr?: number }
@@ -614,7 +614,7 @@ When repointing a shared-infra module (`gql-clients.ts`, an env module — anyth
 
 ## 14 · Auth — pattern retained for reference; not yet wired in Volt
 
-Volt ships **no auth**. `AdminShell`'s `UserMenu` shows a static demo identity ("Demo User"), and there's no `AuthGate` in `__root.tsx`. The hooks are in place for when you add it: `createApiClient()` already reads `authsvc.access` + `authsvc.workspace` from `localStorage` and injects `Authorization` / `X-Workspace-Id`. When wiring real auth:
+Volt ships **no auth**. `AdminShell`'s `UserMenu` shows what `useAppUser()` in `src/components/app-identity.ts` returns, a static demo identity until you read your session there, and there's no `AuthGate` in `__root.tsx`. The hooks are in place for when you add it: `createApiClient()` already reads `authsvc.access` + `authsvc.workspace` from `localStorage` and injects `Authorization` / `X-Workspace-Id`. When wiring real auth:
 
 - Gate the app in `__root.tsx`, with public routes for login / API / oauth.
 - Add cached `getMe()` / `getWorkspaces()` singletons + resets (§7) and a 401 refresh-and-retry in `createApiClient()`'s `fetch` override.
@@ -634,7 +634,7 @@ Volt has no shared media-grid component. `Thumb` (`admin-shell.tsx`) is the only
 
 ## 18 · Toasts, errors, loading
 
-- **Toast:** `sonner`. The `<Toaster theme="system" richColors closeButton position="top-right" />` is mounted once in `__root.tsx` — never add a second `Toaster`. Fire with `toast.success("Saved")` / `toast.error("Failed: " + msg)`.
+- **Toast:** `sonner`. The `<Toaster theme="system" richColors closeButton position="top-center" />` is mounted once in `__root.tsx` — never add a second `Toaster`. Fire with `toast.success("Saved")` / `toast.error("Failed: " + msg)`.
 - **Error states:** surface `error` from the Query hook near the failing surface or via a toast; give error boundaries a useful message + a retry/back action, not just "Something went wrong."
 - **Empty states:** `ServerDataTable`'s `emptyMessage` / `emptyDescription` / `emptyAction`; for ad-hoc lists render a styled empty branch, never a bare `<p>No results.</p>`.
 - **Loading:** read `isLoading` / `isPending` from the hook; skeletons via `ui/skeleton.tsx` (gate behind a delay flag — §7).
@@ -835,7 +835,7 @@ Sidebar is `w-[248px]` with sectioned nav. Nav link: `group flex items-center ga
 </div>
 ```
 
-### 29.12 · StatusBadge (`src/demo/form/form-kit.tsx`)
+### 29.12 · StatusBadge (`src/components/form/form-kit.tsx`)
 
 The single status pill used across every table/list. One shell, tone maps to a dot color — map your domain status → tone at the call site:
 
@@ -853,7 +853,7 @@ Don't reach for raw `bg-green-500` / `bg-red-500` in a table — route status th
 
 ### Demo isolation
 
-The demo/showcase is fully quarantined: routes under `src/routes/demo/` + components/data under `src/demo/`. Deleting both directories strips every demo cleanly (the shared `ServerDataTable`, `ui/`, `admin-shell.tsx`, `lib/`, and integrations stay). Keep example code there — do not leak demo-only helpers (`form-kit.tsx`, `use-app-form.ts`, faker seeds) into `src/components` or `src/lib`. Note that `StatusBadge` currently lives in `src/demo/form/form-kit.tsx`; if you keep the demos deletable, promote shared pieces you actually depend on into `src/components/ui` before deleting the demo dir.
+The demo/showcase is fully quarantined: routes under `src/routes/demo/` + components/data under `src/demo/`. Deleting both directories strips every demo cleanly (the shared `ServerDataTable`, `ui/`, `form/`, `admin-shell.tsx`, `lib/`, and integrations stay). Keep example code there — do not leak demo-only helpers (`use-app-form.ts`, `form-fields.tsx`, faker seeds) into `src/components` or `src/lib`. Shared pieces a real page depends on belong in `src/components` (as `form/form-kit.tsx` does), never in the demo dirs.
 
 ### Portless dev workflow
 

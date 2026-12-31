@@ -60,7 +60,7 @@ The compactness of the whole UI is driven by five CSS variables defined once in 
 | `--row-padding-y` | `0.375rem` (6px) | table / list row vertical padding |
 | `--row-font-size` | `0.8125rem` (13px) | table / list row text size |
 
-Components consume these with Tailwind v4's functional-variable syntax so the token is the single source of truth — e.g. `h-(--control-height)`, `px-(--control-padding-x)`, `text-(length:--control-font-size)`. You can see this in `src/demo/form/form-kit.tsx` (`ReadonlyValue`, `StatusBadge`), which is why a read-only value can never drift taller or shorter than the editable input beside it.
+Components consume these with Tailwind v4's functional-variable syntax so the token is the single source of truth — e.g. `h-(--control-height)`, `px-(--control-padding-x)`, `text-(length:--control-font-size)`. You can see this in `src/components/form/form-kit.tsx` (`ReadonlyValue`, `StatusBadge`), which is why a read-only value can never drift taller or shorter than the editable input beside it.
 
 ### Colors — oklch, light + dark
 

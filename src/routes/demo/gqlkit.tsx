@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { CheckCircle2, Database, XCircle } from "lucide-react"
 import { AdminShell, PageHeader } from "@/components/admin-shell"
-import { StatusBadge } from "@/demo/form/form-kit"
+import { StatusBadge } from "@/components/form/form-kit"
 // The generated SDK — proves the typed builder API is wired. Every real query
 // goes through `new QueryRoot(createApiClient()).<field>().select(…).execute()`.
 import { QueryRoot } from "@/generated/sdk/queries"

@@ -30,6 +30,11 @@ export type ColumnMeta = {
 	/** Whether this column can be drag-reordered.
 	 *  Default: inherits the table-level `enableColumnReorder`. */
 	draggable?: boolean
+	/** Stays in view at the end of the row while a table wider than its frame
+	 *  is scrolled sideways, as a column of buttons does. Such columns stand
+	 *  after all others, and the menu of a row (`rowActions`) after them.
+	 *  Default: false. */
+	sticky?: boolean
 }
 
 /**
@@ -317,6 +322,9 @@ export type DateFilterField<
 	TId extends string = string,
 > = BaseFilterField<TWhere, DateFilterCondition, TId> & {
 	type: "date"
+	/** The value is a calendar day, `YYYY-MM-DD`: the same day in every time
+	 *  zone. Without it the value is the moment that day begins here. */
+	day?: boolean
 }
 
 export type DateRangeFilterField<

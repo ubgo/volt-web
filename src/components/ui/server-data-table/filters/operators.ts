@@ -86,3 +86,13 @@ export function operatorsForField(
 	if (override && override.length > 0) return override
 	return defaultOperatorsForType[type]
 }
+
+/** The operator a new filter on a field starts with: the type's smart default where the field allows it, else the first one it allows. */
+export function defaultOperatorForField(
+	type: FilterFieldType,
+	override?: FilterOperator[],
+): FilterOperator {
+	const allowed = operatorsForField(type, override)
+	const smart = smartDefaultOperator[type]
+	return allowed.includes(smart) ? smart : (allowed[0] ?? smart)
+}

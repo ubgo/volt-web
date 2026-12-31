@@ -12,6 +12,7 @@ import {
 import { type FormEvent, useState } from "react"
 import { toast } from "sonner"
 import { AdminShell, PageHeader } from "@/components/admin-shell"
+import { StatusBadge } from "@/components/form/form-kit"
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -40,7 +41,6 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { StatusBadge } from "@/demo/form/form-kit"
 import { seo } from "@/lib/seo"
 
 export const Route = createFileRoute("/demo/orpc-todo")({

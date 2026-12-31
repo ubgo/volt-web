@@ -23,8 +23,8 @@ import {
 } from "lucide-react"
 import { useEffect, useState } from "react"
 import { AdminShell, PageHeader } from "@/components/admin-shell"
+import { FormSection, StatusBadge } from "@/components/form/form-kit"
 import { Button } from "@/components/ui/button"
-import { FormSection, StatusBadge } from "@/demo/form/form-kit"
 import { seo } from "@/lib/seo"
 import { cn } from "@/lib/utils"
 

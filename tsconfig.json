@@ -1,5 +1,7 @@
 {
   "include": ["**/*.ts", "**/*.tsx"],
+  /* scripts/ is a package of its own, with its own dependencies and tsconfig */
+  "exclude": ["node_modules", "scripts"],
   "compilerOptions": {
     "target": "ES2022",
     "jsx": "react-jsx",

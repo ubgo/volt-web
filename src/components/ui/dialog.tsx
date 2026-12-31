@@ -61,8 +61,11 @@ function DialogContent({
 				// header/footer/body each control their own space. Inner
 				// `flex flex-col` so the 3 zones stack and the footer can
 				// stick to the bottom even with tall body content.
+				// Never higher than the window: the body scrolls, and the
+				// header and footer stay in view. A form around the three
+				// zones stacks them the same way.
 				className={cn(
-					"fixed top-[50%] left-[50%] z-50 flex w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] flex-col overflow-hidden rounded-lg border border-border bg-background shadow-lg outline-none transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 sm:max-w-[400px]",
+					"fixed top-[50%] left-[50%] z-50 flex max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] [&>form]:flex [&>form]:min-h-0 [&>form]:flex-col translate-x-[-50%] translate-y-[-50%] flex-col overflow-hidden rounded-lg border border-border bg-background shadow-lg outline-none transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 sm:max-w-[400px]",
 					className,
 				)}
 				{...props}
@@ -89,7 +92,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
 			// Polaris-grade header bar: own padding, bottom border, leaves
 			// space at the right for the absolute X close (pr-8).
 			className={cn(
-				"flex flex-col gap-0.5 border-b border-border px-4 py-3 pr-8 text-left",
+				"flex shrink-0 flex-col gap-0.5 border-b border-border px-4 py-3 pr-8 text-left",
 				className,
 			)}
 			{...props}
@@ -100,12 +103,13 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
 // DialogBody — the content area between header and footer. Owns its own
 // padding so the page-level form can stay clean of repetitive `p-4`
 // wrappers. Use this around any form fields / descriptive content
-// inside a Dialog.
+// inside a Dialog. It scrolls where the dialog would be higher than the
+// window.
 function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
 	return (
 		<div
 			data-slot="dialog-body"
-			className={cn("px-4 py-3.5", className)}
+			className={cn("min-h-0 overflow-y-auto px-4 py-3.5", className)}
 			{...props}
 		/>
 	)
@@ -126,7 +130,7 @@ function DialogFooter({
 			// background so the actions visually anchor at the bottom of
 			// the modal. Right-aligned actions, gap-2 between them.
 			className={cn(
-				"flex flex-row justify-end gap-2 border-t border-border bg-muted/50 px-4 py-2.5",
+				"flex shrink-0 flex-row justify-end gap-2 border-t border-border bg-muted/50 px-4 py-2.5",
 				className,
 			)}
 			{...props}

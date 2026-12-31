@@ -11,6 +11,7 @@ import {
 } from "lucide-react"
 import { useState } from "react"
 import { AdminShell, PageHeader } from "@/components/admin-shell"
+import { FormSection } from "@/components/form/form-kit"
 import {
 	Accordion,
 	AccordionContent,
@@ -70,7 +71,6 @@ import {
 	TooltipPositioner,
 	TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { FormSection } from "@/demo/form/form-kit"
 import { stableKeys } from "@/lib/react-keys"
 import { seo } from "@/lib/seo"
 

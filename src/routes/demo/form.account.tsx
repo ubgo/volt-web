@@ -3,6 +3,12 @@ import { UserCircle } from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"
 import { AdminShell, PageHeader } from "@/components/admin-shell"
+import {
+	Field,
+	FormActions,
+	FormSection,
+	SwitchRow,
+} from "@/components/form/form-kit"
 import { Button } from "@/components/ui/button"
 import { Combobox } from "@/components/ui/combobox"
 import { Input } from "@/components/ui/input"
@@ -18,12 +24,6 @@ import {
 import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
-import {
-	Field,
-	FormActions,
-	FormSection,
-	SwitchRow,
-} from "@/demo/form/form-kit"
 import { seo } from "@/lib/seo"
 
 export const Route = createFileRoute("/demo/form/account")({

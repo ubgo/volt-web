@@ -1,0 +1,45 @@
+// Example. Copy to `graft-client.ts` once a typed client is generated into
+// src/generated/graft; until then there is nothing for it to import.
+//
+// The one client of the admin API: where it is served and who the caller is.
+// Generated admin pages import `admin` and `sessionKey` from here and know
+// nothing else about signing in, so all of that is yours to change.
+
+import { admin as adminSurface } from "@/generated/graft/admin_gen"
+
+// The same keys `gql-clients.ts` reads.
+const TOKEN_KEY = "authsvc.access"
+const WORKSPACE_KEY = "authsvc.workspace"
+
+/** localStorage read: null on the server, or where the browser blocks storage. */
+function stored(key: string): string | null {
+	try {
+		return globalThis.localStorage?.getItem(key) ?? null
+	} catch {
+		return null
+	}
+}
+
+/** What a cached answer belongs to: part of every query key, so one workspace never reads another's. */
+export function sessionKey(): string {
+	return stored(WORKSPACE_KEY) ?? "none"
+}
+
+export const admin = adminSurface({
+	url: import.meta.env.VITE_ADMIN_URL ?? "/api/admin",
+	// Read on every request, so a token set after sign-in is picked up.
+	headers: () => {
+		const token = stored(TOKEN_KEY)
+		const workspace = stored(WORKSPACE_KEY)
+		return {
+			...(token ? { Authorization: `Bearer ${token}` } : {}),
+			...(workspace ? { "X-Workspace-Id": workspace } : {}),
+		}
+	},
+	fetch: async (url, init) => {
+		const res = await globalThis.fetch(url, init)
+		// Volt ships no sign-in page: point this at your app's.
+		if (res.status === 401) globalThis.location.assign("/login")
+		return res
+	},
+})

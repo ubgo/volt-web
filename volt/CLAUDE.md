@@ -7,6 +7,7 @@ Volt is a commercial TanStack Start boilerplate (SSR React) with a token-driven 
 - `src/` — the app. Routes are file-based (TanStack Router); `src/routes/__root.tsx` is the document shell.
 - `src/routes/demo/` + `src/demo/` — the demo/showcase, fully isolated. Delete both to strip the demos.
 - `src/components/ui/` — the design system (basecn / Base UI) + the bespoke `ServerDataTable`.
+- `src/components/` — the app frame (`admin-shell.tsx`), its menu (`nav-sections.ts`), its name and signed-in user (`app-identity.ts`) and the shared form scaffolding (`form/form-kit.tsx`).
 - `src/integrations/` — self-contained modules: drizzle · trpc · orpc · tanstack-query · sentry.
 - `src/generated/sdk/` — the generated gqlkit GraphQL SDK. **Do not edit by hand.**
 - `src/lib/` — utils, theme, `seo`, `gql-clients`.

@@ -12,6 +12,7 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query"
 import { useEffect } from "react"
 import { Toaster } from "sonner"
+import { APP } from "@/components/app-identity"
 import StoreDevtools from "@/demo/data/store-devtools"
 import type { ORPCClient } from "@/integrations/orpc/react"
 import type { TRPCRouter } from "@/integrations/trpc/routers"
@@ -40,7 +41,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 				content: "width=device-width, initial-scale=1",
 			},
 			{
-				title: "Volt",
+				title: APP.name,
 			},
 		],
 		links: [
@@ -109,7 +110,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			</head>
 			<body>
 				{children}
-				<Toaster theme="system" richColors closeButton position="top-right" />
+				<Toaster theme="system" richColors closeButton position="top-center" />
 				<TanStackDevtools
 					config={{
 						position: "bottom-right",

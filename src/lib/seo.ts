@@ -3,7 +3,7 @@
 // fully type-checked. The deepest matched route's title wins, so per-route
 // titles override the root default.
 
-const SITE_NAME = "Volt"
+import { APP } from "@/components/app-identity"
 
 export function seo({
 	title,
@@ -16,7 +16,7 @@ export function seo({
 } {
 	return {
 		meta: [
-			{ title: title ? `${title} · ${SITE_NAME}` : SITE_NAME },
+			{ title: title ? `${title} · ${APP.name}` : APP.name },
 			...(description ? [{ name: "description", content: description }] : []),
 		],
 	}

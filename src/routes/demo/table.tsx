@@ -31,12 +31,12 @@ import {
 } from "lucide-react"
 import React from "react"
 import { AdminShell, PageHeader } from "@/components/admin-shell"
+import { StatusBadge, type StatusTone } from "@/components/form/form-kit"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { PageSizeSelect } from "@/components/ui/server-data-table/pagination/PageSizeSelect"
 import type { Person } from "@/demo/data/table-data"
 import { makeData } from "@/demo/data/table-data"
-import { StatusBadge, type StatusTone } from "@/demo/form/form-kit"
 import { seo } from "@/lib/seo"
 import { cn } from "@/lib/utils"
 

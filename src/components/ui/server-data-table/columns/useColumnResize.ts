@@ -36,7 +36,10 @@ export function useColumnResize({
 			e.stopPropagation()
 			const startX =
 				"touches" in e ? e.touches[0].clientX : (e as React.MouseEvent).clientX
-			const startWidth = sizesRef.current[columnId] ?? defaultSize
+			// The column may stand wider than any width it was given.
+			const startWidth =
+				(e.currentTarget as HTMLElement).closest("th")?.offsetWidth ||
+				(sizesRef.current[columnId] ?? defaultSize)
 
 			const onMove = (ev: MouseEvent | TouchEvent) => {
 				const x =

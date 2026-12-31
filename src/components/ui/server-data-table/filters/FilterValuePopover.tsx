@@ -68,7 +68,12 @@ export function FilterValuePopover<TWhere>({
 	const [operator, setOperator] =
 		React.useState<FilterOperator>(initialOperator)
 	const [value, setValue] = React.useState<unknown>(initialValue)
-	const [labels, setLabels] = React.useState<Record<string, string>>({})
+	// A ref, not state: picking one record reports its label and commits in the
+	// same event, before a new state would be there to read.
+	const labels = React.useRef<Record<string, string>>({})
+	const setLabels = (next: Record<string, string>) => {
+		labels.current = next
+	}
 
 	// Reset value when an operator with arity 0 is picked. Functional update so
 	// the effect depends only on `operator` (not `value`) — re-running on every
@@ -90,7 +95,9 @@ export function FilterValuePopover<TWhere>({
 			onApply({
 				operator,
 				value: v,
-				...(Object.keys(labels).length > 0 ? { labels } : {}),
+				...(Object.keys(labels.current).length > 0
+					? { labels: labels.current }
+					: {}),
 			})
 			setOpen(false)
 		}

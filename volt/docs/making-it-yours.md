@@ -10,7 +10,7 @@ Everything demo-related lives in exactly two folders. Remove both:
 rm -rf src/routes/demo src/demo
 ```
 
-That deletes every showcase page and the demo-only helpers (the form kit and mock data). Nothing else imports from these folders, so this is safe — the only two references to them are handled in the next two steps. See [project-structure.md](project-structure.md#demo-isolation) for why this is clean.
+That deletes every showcase page and the demo-only helpers (the `useAppForm` hook and mock data). One line outside them imports from them: remove the `StoreDevtools` import from `src/routes/__root.tsx`, and its entry in the devtools `plugins` list. The two links to demo pages are handled in the next two steps. See [project-structure.md](project-structure.md#demo-isolation) for why this is clean.
 
 ## 2. Replace the `/` redirect
 
@@ -30,7 +30,7 @@ Or make `/` render a real page component instead of redirecting. See [building-a
 
 ## 3. Update the navigation
 
-The sidebar is driven by the `NAV_SECTIONS` array in `src/components/admin-shell.tsx`. It still points at the deleted demo routes, so edit it to list your app's sections and pages. Keep the `admin-shell.tsx` layout itself — that's your dashboard shell (sidebar, `PageHeader`, `Surface`); you're only changing the links inside `NAV_SECTIONS`.
+The sidebar is driven by the `NAV_SECTIONS` array in `src/components/nav-sections.ts`. It still points at the deleted demo routes, so edit it to list your app's sections and pages. The layout itself, `admin-shell.tsx`, stays as it is — that's your dashboard shell (sidebar, `PageHeader`, `Surface`).
 
 ## 4. Rebrand
 
@@ -38,7 +38,7 @@ Swap Volt's identity for yours:
 
 1. Drop your square logo (≥512×512) at `public/logo-source.png`.
 2. Run `task branding:gen` to regenerate the PWA/favicon icon set.
-3. Update `public/manifest.json` and `SITE_NAME` in `src/lib/seo.ts`.
+3. Update `public/manifest.json` and `src/components/app-identity.ts`: `APP` is the name, the line under it and the mark in the sidebar, and the name in every page title; `useAppUser()` is who the bottom of the sidebar shows.
 
 The full rebrand walkthrough — every icon, where it's wired, colors, and OG image — is in [branding.md](branding.md).
 
