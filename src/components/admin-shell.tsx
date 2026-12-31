@@ -125,7 +125,9 @@ export function AdminShell({
 // PageHeader — the Shopify-grade page title row. Used on every top-level
 // page so the visual rhythm is identical across the SPA: icon · title ·
 // optional subtitle on the left, secondary actions + primary CTA on the
-// right, a bottom border separating it from the page body.
+// right, a bottom border separating it from the page body. Where the two do not
+// fit beside each other, as on a phone, the actions stand under the title and
+// wrap, and a long title is read whole.
 export function PageHeader({
 	icon,
 	title,
@@ -142,13 +144,13 @@ export function PageHeader({
 	right?: ReactNode
 }) {
 	return (
-		<div className="flex items-center justify-between gap-4 border-b border-border pb-3 mb-4">
-			<div className="flex items-center gap-2 min-w-0">
+		<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border pb-3 mb-4">
+			<div className="flex items-center gap-2 min-w-0 flex-1 basis-60">
 				{icon ? (
 					<span className="text-foreground/80 [&_svg]:size-[18px]">{icon}</span>
 				) : null}
 				<div className="min-w-0">
-					<h1 className="text-[18px] font-semibold tracking-tight leading-tight truncate">
+					<h1 className="text-[18px] font-semibold tracking-tight leading-tight wrap-anywhere sm:truncate">
 						{title}
 					</h1>
 					{subtitle ? (
@@ -159,7 +161,7 @@ export function PageHeader({
 				</div>
 			</div>
 			{primaryAction || secondaryActions || right ? (
-				<div className="flex items-center gap-2 shrink-0">
+				<div className="flex flex-wrap items-center gap-2 min-w-0">
 					{secondaryActions}
 					{primaryAction}
 					{right}
